@@ -10,11 +10,13 @@ from hk_summer_weather.pipeline import (
     PipelinePaths,
     run_pipeline,
 )
+from hk_summer_weather.project import run_project
 
 app = typer.Typer(no_args_is_help=True)
 DEFAULT_RAW_DIR: Final = Path("data/raw")
 DEFAULT_PROCESSED_DIR: Final = Path("data/processed")
 DEFAULT_METRICS_DIR: Final = Path("data/metrics")
+DEFAULT_PROJECT_DIR: Final = Path()
 
 
 @app.callback()
@@ -43,6 +45,19 @@ def build(
         f"monthly_rows={result.monthly_rows}",
     ]
     typer.echo(" ".join(summary_fields))
+
+
+@app.command()
+def complete(
+    project_dir: Annotated[Path, typer.Option()] = DEFAULT_PROJECT_DIR,
+    output_dir: Annotated[Path, typer.Option()] = DEFAULT_PROJECT_DIR,
+) -> None:
+    """Rebuild all data, five figures and the course-project results."""
+    try:
+        result = run_project(project_dir, output_dir)
+    except MissingSourceFileError as error:
+        raise typer.BadParameter(str(error), param_hint="--project-dir") from error
+    typer.echo(f"已完成 {result.valid_years} 个夏季：五张图和结果说明。")
 
 
 def main() -> None:

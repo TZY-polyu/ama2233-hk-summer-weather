@@ -1,0 +1,5 @@
+early_n,early_mean,recent_n,recent_mean,metric,difference
+10,28.466195652173912,10,29.22869565217391,summer_mean_temp_c,0.7624999999999993
+10,1414.51,10,1257.79,summer_total_rainfall_mm,-156.72000000000003
+10,7.0,10,31.2,hot_days_ge_33c,24.2
+10,56.6,10,60.5,rainy_days_ge_0_1mm,3.8999999999999986
