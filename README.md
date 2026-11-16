@@ -1,78 +1,79 @@
 # 香港夏季高温与降雨分析
 
-AMA2233 Data Analytics and Visualization 课程小组项目。
+AMA2233 Data Analytics and Visualization 课程小组 project。
 
-研究题目：**香港夏季的高温与降雨如何变化——长期趋势与季节分布分析**。
-
-## 当前计划
-
-请先阅读 [项目总体计划](项目总体计划.md)。当前范围为香港天文台站1991–2025年、每年6–8月，准备分析长期趋势、月份分布和温度与降雨的关联。
-
-计划制作五张核心图：
-
-1. 夏季平均气温年度趋势。
-2. 夏季总降雨量年度趋势。
-3. 早期与近期各月平均气温对比。
-4. 早期与近期各月平均降雨量对比。
-5. 夏季温度与降雨量关联散点图。
-
-数据尚未分析，仓库中的计划不代表实际研究结果。
+研究香港天文台站 **1991-2025 年每年 6-8 月**的高温与降雨，回答三个问题：长期趋势怎样、早期与近期的月份分布有什么差异、夏季温度与雨量有什么关联。
 
 ## 当前进度
 
-项目总体计划的前两步已经实现：
+[项目总体计划](项目总体计划.md)的四步均已完成：
 
-- 三份香港天文台原始日数据已保存到 `data/raw/`。
-- 已完成 1991–2025 年 6–8 月数据的清洗、日期合并和完整性检查。
-- 已生成年度、月度、早期和近期汇总指标。
-- `notebooks/01_data_preparation_and_metrics.ipynb` 可以从原始 CSV 重建全部表格。
-- 第三步的图 5（温度与降雨量关联散点图及拟合线）已完成，见 `figures/05_temperature_rainfall_scatter.png`；图 2 已有图像和程序；图 4 已完成，图 1、3 待制作。
+| 阶段 | 状态 | 产出 |
+| --- | --- | --- |
+| 原始数据整理与完整性检查 | 完成 | 3 份原始 CSV、3,220 天逐日表、35 年完整性表 |
+| 年度、月度与两时期指标 | 完成 | 35 个年度指标、105 个月度指标、两时期汇总 |
+| 五张核心图 | 完成 | 图 1-5 的 300 dpi PNG 和 SVG，配色与统计口径统一 |
+| 趋势、时期差异与温雨关联 | 完成 | 结果表、中文说明、逐年剔除和 Trace 敏感性检查 |
 
-## 运行方法
+所有 35 个夏季均完整；早期 1991-2000 和近期 2016-2025 各包含 10 年。
 
-需要 Python 3.13 和 [uv](https://docs.astral.sh/uv/)。
+推荐先看 [完整项目 Notebook](notebooks/03_complete_project.ipynb)、[中文结果说明](reports/结果说明.md)和[展示提纲](reports/展示提纲.md)。
+
+## 主要发现
+
+- 夏季均温每十年上升约 **0.317℃**，95% HAC 近似区间为 **0.224-0.411℃**。
+- 近期比早期夏季均温高约 **0.76℃**，高温日平均每夏季增加 **24.2 天**。
+- 夏季雨量线性趋势约 **-74.4 mm/十年**，区间跨过零，不能确定存在稳定的线性增减趋势。
+- 夏季温雨原始相关系数为 **-0.623**，分别去掉年份趋势后为 **-0.701**；相关不代表因果。
+
+这些结论只针对本站点和本项目时期。统计定义、区间和限制见结果说明。
+
+## 从原始数据完整复现
+
+需要 Python 3.13 和 [uv](https://docs.astral.sh/uv/)。在项目根目录运行：
 
 ```bash
 uv sync --all-groups
-uv run hk-weather build
+uv run hk-weather complete
 ```
 
-生成文件位于 `data/processed/` 和 `data/metrics/`。运行测试和质量检查：
+这会从 `data/raw/` 重建 `data/processed/`、`data/metrics/`、五张图及 `reports/` 下的结果表和中文结果说明。仅重建数据与指标时使用 `uv run hk-weather build`。
+
+完整项目也可在 Jupyter 中打开 `notebooks/03_complete_project.ipynb`，选择项目 `.venv` 内核，Restart Kernel → Run All。命令行执行并保存输出：
 
 ```bash
-uv run pytest
-uv run ruff check .
-uv run basedpyright
+uv run jupyter nbconvert --to notebook --execute --inplace notebooks/03_complete_project.ipynb
 ```
 
-只重新生成图 5（读取现有年度指标，不重建数据表）：
-
-```bash
-uv run jupyter nbconvert --to notebook --execute --inplace notebooks/02_figure05_temperature_rainfall.ipynb
-```
-
-也可在 Jupyter 中打开该 Notebook，从头运行。输出为 `figures/05_temperature_rainfall_scatter.png`（300 dpi）和同名 SVG 矢量图。图表说明见 [figures/README.md](figures/README.md)。
-
-只重新生成图 4（从仓库原始数据复算并核对月度指标）：
+各图独立 Notebook 的入口见 [notebooks/README.md](notebooks/README.md)。图 4 还保留从原始数据复算、核对现有月度表后导图的独立程序：
 
 ```bash
 uv run python scripts/figure04_monthly_rainfall.py
 ```
 
-也可打开 `notebooks/02_figure04_monthly_rainfall.ipynb` 点击 Run All。输出为 `figures/04_monthly_rainfall_comparison.png`（300 dpi）和同名 SVG；详见 [图四运行说明](reports/figure04_使用说明.md)。
+## 检查
+
+```bash
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run basedpyright
+```
+
+测试覆盖数据质量、指标定义、手算 HAC 方差、去趋势关联，以及从原始 CSV 生成五张图与结果表的命令行流程。
 
 ## 目录结构
 
 | 目录 | 用途 |
 | --- | --- |
-| `data/raw/` | 香港天文台原始 CSV |
+| `data/raw/` | 保留原始内容的香港天文台 CSV |
 | `data/processed/` | 清洗合并后的逐日表与完整性表 |
 | `data/metrics/` | 年度、月度和时期汇总指标 |
-| `notebooks/` | 可复现分析 Notebook |
-| `figures/` | 后续五张核心图 |
-| `reports/` | 论文、结果摘要和视频材料 |
-| `src/` | 数据处理代码 |
-| `tests/` | 单元与端到端测试 |
+| `notebooks/` | 分步、单图和完整项目 Notebook |
+| `figures/` | 五张核心图的 PNG 和 SVG |
+| `reports/` | 中文结果说明、数值表和展示提纲 |
+| `src/` | 共用的数据处理、统计计算与绘图代码 |
+| `tests/` | 单元与完整流程测试 |
 
 ## 一起修改
 
